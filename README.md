@@ -41,7 +41,7 @@ Malformed records are skipped; bad JSON falls back to JSONL (one game object per
 
 1. **Eligibility** — usable id, total visits below 25,000, at least 5 valid daily points, recent 3-day average of at least 40 visits/day.
 2. **Trend** — a log-linear fit of `ln(daily + 1)` gives a daily growth factor, shrunk toward 1 when the fit is noisy (low R²) and clamped to [0.95, 1.30]. When a plain linear fit clearly explains the series better, the projection uses the linear trend instead, so a game climbing by a fixed amount each day is not credited with compound growth it does not have.
-3. **Level** — the fitted value on the last day, capped by the actual recent 3-day average, so a stalled trend is not projected forward at full strength.
+3. **Level** — the fitted value on the last day, floored at 80% of the actual recent 3-day average and capped at 125% of it, so a stalled trend is not projected forward at full strength.
 4. **Projection** — the fitted level grown forward 30 days, added to total visits: the raw estimate of where the game lands in a month.
 5. **Quality multipliers** (bounded, clamped to [0.5, 1.5] combined) — favorites per visit, average session length, share of days that rose over the previous day, and a mild bonus for younger games.
 6. **Spike penalty** — when one day towers over the second-highest day (max / second-max ≥ 2.5) the score is cut to 30%; a milder jump (≥ 1.8) halves it. Steady exponential growth has a max/second-max near its daily growth factor (~1.1–1.3), so real growers are untouched.

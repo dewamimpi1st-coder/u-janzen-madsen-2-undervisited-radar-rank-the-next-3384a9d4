@@ -1,47 +1,48 @@
 // Undervisited Radar — Rank the Next Roblox Breakout
 //
 // A make.fun program/v1 entry (Node, entrypoint main.ts). It reads ONE
-// snapshot of Roblox games as JSON from stdin and writes a ranked shortlist
-// of game ids to stdout, one id per line.
+// snapshot of Roblox games as JSON from stdin and prints a ranked shortlist
+// of game ids to stdout, one id per line:
 //
 //   node main.ts < snapshot.json
 //
-// The snapshot is either a bare array of game records or an object holding
-// the array under "games" (or a similar key). Each record carries a game id,
-// a name, a creator, total visits, favorites, an average session length,
-// days since release, and the last 14 days of daily visits. Field names vary
-// across snapshots, so every field is looked up under several spellings and
-// malformed records are skipped instead of crashing the run.
+// The snapshot is either a bare array of game records or an object that
+// holds the array under "games" (or a similar key). Every record carries a
+// game id, total visits, favorites, an average session length, days since
+// release, and the last 14 days of daily visits. Field names differ between
+// snapshots, so each field is looked up under several spellings, and a
+// malformed record is skipped instead of crashing the whole run.
 //
-// Only games under 25,000 total visits may appear in the output. The grade
-// is whether a game passes 100,000 visits within the next month, so the
-// program projects each game's next 30 days from its 14-day history and
-// keeps only games whose adjusted projection reaches 100,000. The shortlist
-// is deliberately selective: a quiet week or a week with no breakout yields
+// Only games under 25,000 total visits can be listed. The grade is whether
+// a game passes 100,000 visits within the next month, so the program
+// projects each game's next 30 days from its 14-day history and keeps only
+// games whose adjusted projection reaches 100,000. The shortlist is
+// deliberately selective: a quiet week, or a week with no breakout, yields
 // a short list or an empty one, because ranking everything high loses
 // points. A single-day spike is penalised hard — only sustained,
 // broad-based growth counts.
 //
-// This file was written from scratch for this bounty in the builder session.
-// No kit was downloaded, no kit file was copied, and there is no vendor glue
-// in this repository: the program is this one self-contained file, uses only
-// the Node standard library, makes no network request, reads no clock, and
-// is fully deterministic — the same snapshot always yields the same bytes.
+// This file was written from scratch for this bounty in this recorded
+// rebuild session. No kit was downloaded, no kit file was copied, and there
+// is no vendor glue in this repository: the program is this one
+// self-contained file, uses only the Node standard library, makes no
+// network request, reads no clock, and is fully deterministic — the same
+// snapshot always yields the same bytes.
 //
 // How a game is scored
 // --------------------
 // 1. Eligibility: a usable id, total visits below 25,000, at least 5 valid
-//    daily-visit points, and a non-zero recent level.
-// 2. Trend: a log-linear fit of ln(daily visits + 1) over the 14 days gives
+//    daily-visit points, and a recent 3-day average of at least 40/day.
+// 2. Trend: a log-linear fit of ln(daily visits + 1) over the window gives
 //    a daily growth factor, shrunk toward 1 when the fit is noisy (low R^2)
 //    and clamped to [0.95, 1.30]. A plain linear fit is computed too; when
-//    the linear fit clearly explains the series better than the log fit, the
-//    30-day projection uses the linear trend instead, so a game climbing by
-//    a fixed amount each day is not credited with compound growth it does
-//    not have.
-// 3. Level: the fitted value on the last day, capped by the actual recent
-//    3-day average, so a trend that has already stalled is not projected
-//    forward at full strength.
+//    the linear fit clearly explains the series better than the log fit,
+//    the 30-day projection uses the linear trend instead, so a game
+//    climbing by a fixed amount each day is not credited with compound
+//    growth it does not have.
+// 3. Level: the fitted value on the last day, floored at 80% of the actual
+//    recent 3-day average and capped at 125% of it, so a trend that has
+//    already stalled is not projected forward at full strength.
 // 4. Projection: the fitted level grown forward 30 days, added to the
 //    game's total visits. This is the raw estimate of where the game lands
 //    in a month.
@@ -58,7 +59,7 @@
 // 7. Gate: a game is listed only when its adjusted projection reaches
 //    100,000 AND its growth factor is at least 1.03/day AND at least 45%
 //    of days rose AND the second half of the window averaged at least 1.4x
-//    the first half AND its recent 3-day average is at least 40 visits/day.
+//    the first half.
 // 8. Ranking: adjusted projection descending, then raw projection, then
 //    growth factor, then id ascending (a deterministic tie-break). At most
 //    10 ids are printed.
@@ -292,11 +293,11 @@ function scoreGame(game: Game): Scored | undefined {
   const shrink = 0.4 + 0.6 * clamp(logFit.r2, 0, 1);
   const growthFactor = clamp(Math.exp(logFit.slope * shrink), MIN_DAILY_GROWTH, MAX_DAILY_GROWTH);
 
-  // Fitted level on the last day, capped by what actually happened lately.
-  // The recent average is also allowed to lift the level part-way: a game
-  // that stepped up a few days ago and kept climbing should not be judged
-  // only by a fit that smooths the step away, while a one-day spike still
-  // cannot lift it (the spike penalty and the projection gate catch those).
+  // Fitted level on the last day, floored at 80% of the recent average and
+  // capped at 125% of it: a game that stepped up a few days ago and kept
+  // climbing should not be judged only by a fit that smooths the step away,
+  // while a one-day spike still cannot lift it (the spike penalty and the
+  // projection gate catch those).
   const fittedLast = Math.max(0, Math.exp(logFit.intercept + logFit.slope * (n - 1)) - 1);
   const level = Math.min(Math.max(fittedLast, recent * 0.8), recent * 1.25);
 
