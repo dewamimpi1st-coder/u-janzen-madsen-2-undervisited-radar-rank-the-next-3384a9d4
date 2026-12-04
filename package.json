@@ -1,0 +1,1 @@
+{"description":"Rank the next Roblox breakout among undervisited games: reads one snapshot JSON from stdin, writes a selective ranked shortlist of game ids to stdout.","engines":{"node":">=22"},"license":"MIT","main":"main.ts","name":"undervisited-radar","scripts":{"start":"node main.ts","test":"bash tests/verify.sh"},"type":"module","version":"1.0.0"}
