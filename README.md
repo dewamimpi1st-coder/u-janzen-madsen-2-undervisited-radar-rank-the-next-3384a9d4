@@ -56,7 +56,7 @@ Synthetic snapshots in `tests/` cover: sustained growth ranking top, a one-day s
 bash tests/verify.sh
 ```
 
-The same checks were also run as user `nobody` (uid 65534) from a read-only copy of the repo with cwd `/`, matching the grader's sandbox as closely as possible locally. See `RESUME.md` (kept out of the commit) for the full verification log.
+The same checks were also run as user `nobody` (uid 65534) from a read-only copy of the repo with cwd `/`, matching the grader's sandbox as closely as possible locally.
 
 ## Notes
 

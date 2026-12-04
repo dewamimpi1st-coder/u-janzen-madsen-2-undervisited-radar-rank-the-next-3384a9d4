@@ -1,16 +1,16 @@
 // Undervisited Radar — Rank the Next Roblox Breakout
 //
-// A make.fun program/v1 entry (Node, entrypoint main.ts). It reads ONE
+// make.fun program/v1 entry (Node, entrypoint main.ts). It reads ONE
 // snapshot of Roblox games as JSON from stdin and prints a ranked shortlist
 // of game ids to stdout, one id per line:
 //
 //   node main.ts < snapshot.json
 //
-// The snapshot is either a bare array of game records or an object that
-// holds the array under "games" (or a similar key). Every record carries a
-// game id, total visits, favorites, an average session length, days since
-// release, and the last 14 days of daily visits. Field names differ between
-// snapshots, so each field is looked up under several spellings, and a
+// A snapshot is a bare array of game records, or an object holding the
+// array under "games" (or a similar key). Each record carries a game id,
+// total visits, favorites, an average session length, days since release,
+// and the last 14 days of daily visits. Field names differ between
+// snapshots, so every field is looked up under several spellings, and a
 // malformed record is skipped instead of crashing the whole run.
 //
 // Only games under 25,000 total visits can be listed. The grade is whether
